@@ -6,29 +6,79 @@ Plays MP3 files from a microSD card. The XIAO ESP32-S3 decodes the music and sen
 
 - Seeed XIAO ESP32-S3
 - PCM5102A audio board (I2S)
-- microSD card module (SPI) and a FAT32 microSD card
+- 3V3 microSD card module (SPI) and a FAT32 microSD card
 - 3 push buttons
 - Potentiometer, for volume
-- Breadboard and jumper wires
+- LED and 1k resistor
+- Battery for the XIAO's BAT pads (single-cell 3.7V lithium)
+- On/off switch
+- Perfboard, wire, and solder
 - Something to listen with, connected to the audio board's output
 
 ## Wiring
 
-| Part | Part's pin | XIAO pin | GPIO |
-|---|---|---|---|
-| PCM5102A | BCK | D0 | 1 |
-| PCM5102A | LCK | D1 | 2 |
-| PCM5102A | DIN | D2 | 3 |
-| microSD module | CS | D3 | 4 |
-| microSD module | SCK | D8 | 7 |
-| microSD module | MISO | D9 | 8 |
-| microSD module | MOSI | D10 | 9 |
-| Play/pause button | One leg (other leg to GND) | D7 | 44 |
-| Next button | One leg (other leg to GND) | D5 | 6 |
-| Previous button | One leg (other leg to GND) | D6 | 43 |
-| Potentiometer | Middle leg (outer legs to 3V3 and GND) | D4 | 5 |
+The hole addresses (such as `H03`) match my perfboard layout. If you use a different layout, follow the From and To columns.
 
-The sketch doesn't specify power wiring for the audio board or microSD module. Check each module's label for its voltage, and connect every GND together.
+### Audio (PCM5102A)
+
+| From | To | GPIO | Holes |
+|---|---|---|---|
+| XIAO D0 | PCM BCK | 1 | H03 to D11 |
+| XIAO D1 | PCM LCK | 2 | H04 to F11 |
+| XIAO D2 | PCM DIN | 3 | H05 to E11 |
+| XIAO 3V3 | PCM VIN | | N05 to A11 (via P05, P01, A01) |
+| XIAO GND | PCM GND | | N04 to B24 rail (via O04, O02, B02; B11 is on this line) |
+| PCM SCK | GND | | C11 to B11 |
+| PCM back pads FLT, DEMP, FMT | GND | | Solder pads on the module |
+| PCM back pad XMT | 3V3 | | Solder pad, to VIN |
+
+### microSD card (3V3 module)
+
+| From | To | GPIO | Holes |
+|---|---|---|---|
+| XIAO D3 | SD CS | 4 | H06 to J18 |
+| XIAO D10 | SD MOSI | 9 | N06 to J17 |
+| XIAO D8 | SD CLK | 7 | N08 to J16 |
+| XIAO D9 | SD MISO | 8 | N07 to J15 |
+| 3V3 line | SD 3V3 | | A11 down column A, then row 19 to J19 |
+| SD GND | GND rail | | J14 to I24 |
+
+### Buttons and volume knob
+
+The signal pads are on row 22.
+
+| From | To | GPIO | Holes |
+|---|---|---|---|
+| XIAO D6 | Previous button pad | 43 | H09 to H22 |
+| XIAO D7 | Play/pause button pad | 44 | N09 to N22 |
+| XIAO D5 | Next button pad | 6 | H08 to M22 |
+| XIAO D4 | Potentiometer middle leg pad | 5 | H07 to K22 |
+| 3V3 line | Potentiometer outer leg pad | | L19 to L22 |
+| Potentiometer other outer leg | GND rail | | Any rail hole |
+| Each button's other wire | GND rail | | Any rail hole |
+
+If the volume knob works backwards, swap the potentiometer's two outer legs.
+
+### LED
+
+| From | To | Holes |
+|---|---|---|
+| 3V3 line | LED anode, through the 1k resistor | P19 to P22 |
+| LED cathode | GND rail | P24 |
+
+The sketch doesn't control the LED. It lights whenever the 3V3 line has power.
+
+### Power
+
+| From | To |
+|---|---|
+| Battery red | Switch COM terminal |
+| Switch A terminal | XIAO BAT+ pad |
+| Battery black | XIAO BAT− pad |
+
+- The GND rail is a solder bridge along row 24, from A24 to Q24.
+- The XIAO 5V pin is not used.
+- Check the battery's polarity before soldering. Reversing it can damage the board.
 
 ## Libraries
 
