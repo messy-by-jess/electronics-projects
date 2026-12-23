@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# Arduino and PlatformIO build output
+build/
+.pio/
+*.bin
+*.elf
+*.hex
+*.map
+
+# Private settings (Wi-Fi names, passwords, API keys)
+secrets.h
+arduino_secrets.h
+.env
